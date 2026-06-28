@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  PARTICIPANT
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  FINISHED
+  POSTPONED
+}
+
+enum ScoreType {
+  EXACT
+  GOALS
+  RESULT
+  CHAMPION
+  SEMIFINALIST
+}
+
+enum TournamentPhase {
+  GROUP
+  ROUND_OF_32
+  ROUND_OF_16
+  QUARTER
+  SEMI
+  THIRD_PLACE
+  FINAL
+}
+
+model User {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  name       String
+  role       Role     @default(PARTICIPANT)
+  supabaseId String?  @unique @map("supabase_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  predictions  Prediction[]
+  championPick ChampionPick?
+  scoreEvents  ScoreEvent[]
+
+  @@map("users")
+}
+
+model Team {
+  id            String  @id @default(cuid())
+  apiFootballId Int?    @unique @map("api_football_id")
+  name          String
+  code          String?
+  logoUrl       String? @map("logo_url")
+
+  homeMatches   Match[]        @relation("HomeTeam")
+  awayMatches   Match[]        @relation("AwayTeam")
+  championPicks ChampionPick[]
+
+  @@map("teams")
+}
+
+model Match {
+  id            String          @id @default(cuid())
+  apiFootballId Int?            @unique @map("api_football_id")
+  homeTeamId    String          @map("home_team_id")
+  awayTeamId    String          @map("away_team_id")
+  homeTeam      Team            @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam      Team            @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  kickoffAt     DateTime        @map("kickoff_at")
+  phase         TournamentPhase
+  homeGoals     Int?            @map("home_goals")
+  awayGoals     Int?            @map("away_goals")
+  status        MatchStatus     @default(SCHEDULED)
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  predictions Prediction[]
+  scoreEvents ScoreEvent[]
+
+  @@map("matches")
+}
+
+model Prediction {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  matchId   String    @map("match_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match     Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  homeGoals Int       @map("home_goals")
+  awayGoals Int       @map("away_goals")
+  lockedAt  DateTime? @map("locked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@unique([userId, matchId])
+  @@map("predictions")
+}
+
+model ChampionPick {
+  id        String   @id @default(cuid())
+  userId    String   @unique @map("user_id")
+  teamId    String   @map("team_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team      Team     @relation(fields: [teamId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("champion_picks")
+}
+
+model ScoreEvent {
+  id        String     @id @default(cuid())
+  userId    String     @map("user_id")
+  matchId   String?    @map("match_id")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match     Match?     @relation(fields: [matchId], references: [id], onDelete: SetNull)
+  points    Int
+  type      ScoreType
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@unique([userId, matchId, type])
+  @@map("score_events")
+}
+
+model AppConfig {
+  id                       String   @id @default("default")
+  lockMinutesBeforeKickoff Int      @default(30) @map("lock_minutes_before_kickoff")
+  tournamentStarted        Boolean  @default(false) @map("tournament_started")
+  apiFootballLeagueId      Int?     @map("api_football_league_id")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  @@map("app_config")
+}
