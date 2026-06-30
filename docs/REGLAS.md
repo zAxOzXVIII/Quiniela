@@ -19,6 +19,18 @@ Solo se otorga **la categoría más alta** que aplique. No se acumulan.
 | 2-1 | 2-0 | 4 | Gana local; goles del local acertados (2) |
 | 1-0 | 3-2 | 2 | Solo acierta que gana el local |
 | 0-0 | 1-1 | 2 | Solo acierta el empate |
+
+### Fases eliminatorias con empate
+
+Si pronosticas empate en octavos, cuartos, semis o final, debes indicar **quién gana en penales**.
+
+| Pronóstico | Resultado real | Puntos | Motivo |
+|------------|----------------|--------|--------|
+| 1-1 (local en penales) | 1-1 (local en penales) | 7 | Marcador exacto + penales |
+| 1-1 (local en penales) | 1-1 (visitante en penales) | 2 | Empate al 90 correcto |
+| 2-1 | 1-1 (cualquier penales) | 0 | Resultado incorrecto |
+
+En fase de grupos, un empate no requiere penales.
 | 2-0 | 0-2 | 0 | Resultado incorrecto |
 
 ## Campeón

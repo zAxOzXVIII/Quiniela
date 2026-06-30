@@ -8,13 +8,13 @@ Aplicación web para pronosticar resultados del Mundial 2026 entre un grupo de p
 - **Tailwind CSS** v4
 - **PostgreSQL** (Supabase)
 - **Prisma** ORM
-- **API-Football** para resultados en vivo
+- **SoccersAPI** para resultados en vivo
 
 ## Requisitos
 
 - Node.js 20+
 - Cuenta en [Supabase](https://supabase.com) (gratis)
-- Cuenta en [API-Football](https://www.api-football.com) (plan gratuito)
+- Cuenta en [SoccersAPI](https://soccersapi.com) (plan gratuito o superior)
 - Cuenta en [Vercel](https://vercel.com) para deploy (gratis)
 
 ## Inicio rápido
@@ -48,6 +48,8 @@ Abre [http://localhost:3000](http://localhost:3000).
 | `npm run test` | Tests de lógica de puntuación |
 | `npm run db:generate` | Generar cliente Prisma |
 | `npm run db:push` | Sincronizar esquema con la BD |
+| `npm run db:apply-schema` | Aplicar esquema vía pooler (si `db:push` falla) |
+| `npm run db:seed` | Cargar equipos y partidos de prueba |
 | `npm run db:studio` | Abrir Prisma Studio |
 
 ## Reglas de puntuación

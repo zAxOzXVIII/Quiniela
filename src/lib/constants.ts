@@ -8,4 +8,4 @@ export const SCORING_RULES = {
   semifinalist: 5,
 } as const;
 
-export const API_FOOTBALL_BASE_URL = "https://v3.football.api-sports.io";
+export const SOCCERS_API_BASE_URL = "https://api.soccersapi.com/v2.2";

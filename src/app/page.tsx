@@ -1,6 +1,9 @@
+import Link from "next/link";
+import { getSessionUser } from "@/lib/auth";
 import { APP_NAME, SCORING_RULES } from "@/lib/constants";
 
-export default function Home() {
+export default async function Home() {
+  const user = await getSessionUser();
   return (
     <div className="min-h-full bg-gradient-to-b from-emerald-950 via-emerald-900 to-zinc-950 text-white">
       <main className="mx-auto flex max-w-4xl flex-col gap-10 px-6 py-16">
@@ -15,6 +18,23 @@ export default function Home() {
             Pronostica marcadores, elige al campeón y compite con tu grupo.
             Los puntos se calculan automáticamente según los resultados reales.
           </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            {user ? (
+              <Link
+                href="/dashboard"
+                className="rounded-lg bg-emerald-500 px-5 py-2.5 font-semibold text-emerald-950 transition hover:bg-emerald-400"
+              >
+                Ir a mi panel
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="rounded-lg bg-emerald-500 px-5 py-2.5 font-semibold text-emerald-950 transition hover:bg-emerald-400"
+              >
+                Iniciar sesión
+              </Link>
+            )}
+          </div>
         </header>
 
         <section className="grid gap-4 sm:grid-cols-2">
@@ -34,13 +54,16 @@ export default function Home() {
               <span className="text-emerald-400">✓</span> Lógica de puntuación implementada
             </li>
             <li className="flex items-center gap-2">
-              <span className="text-zinc-400">○</span> Auth con Supabase (próxima fase)
+              <span className="text-emerald-400">✓</span> Auth con Supabase
             </li>
             <li className="flex items-center gap-2">
-              <span className="text-zinc-400">○</span> Panel de pronósticos y ranking
+              <span className="text-emerald-400">✓</span> Pronósticos por partido
             </li>
             <li className="flex items-center gap-2">
-              <span className="text-zinc-400">○</span> Sync automático API-Football
+              <span className="text-emerald-400">✓</span> Ranking en tiempo real
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="text-emerald-400">✓</span> Sync automático SoccersAPI
             </li>
           </ul>
         </section>

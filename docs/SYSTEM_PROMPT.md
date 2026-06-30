@@ -13,7 +13,7 @@ Eres el arquitecto y desarrollador de una aplicación web de quiniela para el Mu
 - Grupo pequeño (<50 participantes, amigos/familia).
 - Los participantes pronostican marcadores por partido y eligen un equipo campeón.
 - El administrador crea las cuentas manualmente.
-- Los resultados se sincronizan automáticamente desde API-Football.
+- Los resultados se sincronizan automáticamente desde SoccersAPI.
 - Hosting gratuito: Vercel + Supabase.
 
 ## Stack
@@ -23,7 +23,7 @@ Eres el arquitecto y desarrollador de una aplicación web de quiniela para el Mu
 - PostgreSQL via Supabase
 - Prisma ORM
 - Supabase Auth
-- API-Football
+- SoccersAPI
 
 ## Reglas de negocio
 
@@ -48,7 +48,7 @@ Eres el arquitecto y desarrollador de una aplicación web de quiniela para el Mu
 
 ### Sincronización
 
-- Cron consulta API-Football periódicamente.
+- Cron consulta SoccersAPI periódicamente.
 - Al actualizar un resultado, recalcular puntuaciones automáticamente.
 - Admin puede sobrescribir resultados manualmente.
 
@@ -75,7 +75,7 @@ Eres el arquitecto y desarrollador de una aplicación web de quiniela para el Mu
 - [x] Esquema Prisma definido
 - [x] Lógica de puntuación con tests
 - [x] Documentación base
-- [ ] Auth Supabase
-- [ ] CRUD pronósticos
-- [ ] Ranking en tiempo real
-- [ ] Sync API-Football + cron
+- [x] Auth Supabase
+- [x] CRUD pronósticos
+- [x] Ranking en tiempo real
+- [x] Sync SoccersAPI + cron

@@ -9,7 +9,7 @@
 | Base de datos | PostgreSQL (Supabase) |
 | ORM | Prisma |
 | Auth | Supabase Auth (admin crea usuarios) |
-| API fútbol | API-Football |
+| API fútbol | SoccersAPI |
 | Deploy | Vercel + Supabase |
 
 ## Diagrama
@@ -32,16 +32,16 @@ flowchart TB
     end
 
     subgraph externo [Externo]
-        FOOTBALL[API-Football]
+        SOCCERS[SoccersAPI]
     end
 
     WEB --> NEXT
     NEXT --> API
     API --> DB
     API --> AUTH
-    CRON --> FOOTBALL
+    CRON --> SOCCERS
     CRON --> DB
-    API --> FOOTBALL
+    API --> SOCCERS
 ```
 
 ## Módulos principales
@@ -74,7 +74,7 @@ docs/
 
 ## Flujo de sincronización (cron)
 
-1. Cada N minutos durante el Mundial, consultar API-Football.
+1. Cada N minutos durante el Mundial, consultar SoccersAPI.
 2. Actualizar partidos con estado `FINISHED` y marcador.
 3. Para cada partido nuevo finalizado, recalcular puntuaciones.
 4. Registrar eventos en `score_events` (idempotente por usuario + partido + tipo).

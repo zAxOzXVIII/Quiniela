@@ -1,8 +1,14 @@
+import type { TournamentPhase } from "@prisma/client";
+import { isKnockoutPhase, isDrawScore } from "@/lib/knockout";
+
 export type ScoreInput = {
   predictedHome: number;
   predictedAway: number;
   actualHome: number;
   actualAway: number;
+  phase?: TournamentPhase;
+  predictedPenaltyWinnerTeamId?: string | null;
+  actualPenaltyWinnerTeamId?: string | null;
 };
 
 export type MatchScoreType = "exact" | "goals" | "result" | "none";
@@ -32,17 +38,67 @@ export function getMatchOutcome(home: number, away: number): Outcome {
   return "draw";
 }
 
+function isKnockoutDrawAtFullTime(
+  home: number,
+  away: number,
+  phase?: TournamentPhase,
+): boolean {
+  return isKnockoutPhase(phase) && isDrawScore(home, away);
+}
+
+function isPenaltyWinnerCorrect(input: ScoreInput): boolean {
+  const { predictedPenaltyWinnerTeamId, actualPenaltyWinnerTeamId } = input;
+
+  return (
+    Boolean(predictedPenaltyWinnerTeamId) &&
+    Boolean(actualPenaltyWinnerTeamId) &&
+    predictedPenaltyWinnerTeamId === actualPenaltyWinnerTeamId
+  );
+}
+
 /**
  * Calcula puntos por partido. Solo aplica la categoría más alta.
- * - 7 pts: marcador exacto
+ * - 7 pts: marcador exacto (en eliminatorias con empate, incluye ganador en penales)
  * - 4 pts: ganador/empate correcto + goles de al menos un equipo acertados
  * - 2 pts: solo ganador o empate correcto
  */
 export function calculateMatchScore(input: ScoreInput): MatchScoreResult {
-  const { predictedHome, predictedAway, actualHome, actualAway } = input;
+  const {
+    predictedHome,
+    predictedAway,
+    actualHome,
+    actualAway,
+    phase,
+    predictedPenaltyWinnerTeamId,
+    actualPenaltyWinnerTeamId,
+  } = input;
 
-  if (predictedHome === actualHome && predictedAway === actualAway) {
-    return { points: POINTS.EXACT, type: "exact" };
+  const fullTimeExact =
+    predictedHome === actualHome && predictedAway === actualAway;
+
+  const predictedKnockoutDraw = isKnockoutDrawAtFullTime(
+    predictedHome,
+    predictedAway,
+    phase,
+  );
+  const actualKnockoutDraw = isKnockoutDrawAtFullTime(
+    actualHome,
+    actualAway,
+    phase,
+  );
+
+  if (fullTimeExact) {
+    if (predictedKnockoutDraw && actualKnockoutDraw && actualPenaltyWinnerTeamId) {
+      if (isPenaltyWinnerCorrect(input)) {
+        return { points: POINTS.EXACT, type: "exact" };
+      }
+
+      return { points: POINTS.RESULT, type: "result" };
+    }
+
+    if (!predictedKnockoutDraw) {
+      return { points: POINTS.EXACT, type: "exact" };
+    }
   }
 
   const outcomeCorrect =
@@ -57,6 +113,19 @@ export function calculateMatchScore(input: ScoreInput): MatchScoreResult {
   }
 
   if (outcomeCorrect) {
+    return { points: POINTS.RESULT, type: "result" };
+  }
+
+  if (
+    predictedKnockoutDraw &&
+    actualKnockoutDraw &&
+    actualPenaltyWinnerTeamId &&
+    isPenaltyWinnerCorrect({
+      ...input,
+      predictedPenaltyWinnerTeamId,
+      actualPenaltyWinnerTeamId,
+    })
+  ) {
     return { points: POINTS.RESULT, type: "result" };
   }
 
@@ -90,6 +159,25 @@ export function isPredictionLocked(
 ): boolean {
   const lockAt = new Date(kickoffAt.getTime() - lockMinutesBefore * 60 * 1000);
   return now >= lockAt;
+}
+
+export function getMatchLockAt(
+  kickoffAt: Date,
+  lockMinutesBefore: number = DEFAULT_LOCK_MINUTES,
+): Date {
+  return new Date(kickoffAt.getTime() - lockMinutesBefore * 60 * 1000);
+}
+
+export function isMatchOpenForPrediction(
+  match: { kickoffAt: Date; status: string },
+  lockMinutesBefore: number = DEFAULT_LOCK_MINUTES,
+  now: Date = new Date(),
+): boolean {
+  if (match.status === "FINISHED" || match.status === "LIVE") {
+    return false;
+  }
+
+  return !isPredictionLocked(match.kickoffAt, lockMinutesBefore, now);
 }
 
 export function canEditChampionPick(

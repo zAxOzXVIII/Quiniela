@@ -37,11 +37,23 @@ Si API-Football no actualizó o el dato es incorrecto:
 2. Editar `home_goals`, `away_goals` y `status = FINISHED`.
 3. El sistema recalcula puntos automáticamente.
 
-## API-Football
+## SoccersAPI
 
-- Registrarse en [api-football.com](https://www.api-football.com/).
-- Plan gratuito: ~100 requests/día (suficiente con sync cada 15–30 min en grupo pequeño).
-- Configurar `API_FOOTBALL_KEY` y `API_FOOTBALL_LEAGUE_ID` (Mundial 2026) en variables de entorno.
+- Registrarse en [soccersapi.com](https://soccersapi.com/).
+- Configurar `SOCCERS_API_USER`, `SOCCERS_API_TOKEN` y `SOCCERS_API_SEASON_ID` en variables de entorno.
+- Consultar ligas disponibles: `GET /v2.2/leagues/?user=...&token=...&t=list`
+- Para el Mundial 2026, usar el `season_id` correspondiente cuando esté en tu plan.
+- En desarrollo puedes usar una liga de prueba (ej. A-League `season_id=15682`).
+
+## Sincronización manual
+
+Desde el panel admin en `/dashboard` → **Sincronizar partidos**.
+
+O vía API:
+```bash
+curl -X POST https://tu-app.vercel.app/api/admin/sync \
+  -H "Cookie: ..." # sesión admin
+```
 
 ## Checklist pre-Mundial
 

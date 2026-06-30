@@ -72,6 +72,34 @@ describe("calculateMatchScore", () => {
       }),
     ).toEqual({ points: 0, type: "none" });
   });
+
+  it("en eliminatorias con empate requiere penales para 7 pts", () => {
+    expect(
+      calculateMatchScore({
+        predictedHome: 1,
+        predictedAway: 1,
+        actualHome: 1,
+        actualAway: 1,
+        phase: "QUARTER",
+        predictedPenaltyWinnerTeamId: "home-id",
+        actualPenaltyWinnerTeamId: "home-id",
+      }),
+    ).toEqual({ points: POINTS.EXACT, type: "exact" });
+  });
+
+  it("en eliminatorias da 2 pts si acierta empate al 90 pero falla penales", () => {
+    expect(
+      calculateMatchScore({
+        predictedHome: 1,
+        predictedAway: 1,
+        actualHome: 1,
+        actualAway: 1,
+        phase: "SEMI",
+        predictedPenaltyWinnerTeamId: "home-id",
+        actualPenaltyWinnerTeamId: "away-id",
+      }),
+    ).toEqual({ points: POINTS.RESULT, type: "result" });
+  });
 });
 
 describe("calculateChampionScore", () => {

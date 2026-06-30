@@ -1,10 +1,8 @@
-# API interna (borrador)
-
-Endpoints planificados para las siguientes fases de desarrollo.
+# API interna
 
 ## Autenticación
 
-Todas las rutas (excepto login) requieren sesión Supabase válida.
+Todas las rutas (excepto login y cron) requieren sesión Supabase válida.
 
 ## Participante
 
@@ -26,21 +24,23 @@ Todas las rutas (excepto login) requieren sesión Supabase válida.
 | POST | `/api/admin/users` | Crear usuario |
 | PATCH | `/api/admin/matches/[id]` | Corregir resultado |
 | PATCH | `/api/admin/config` | Actualizar configuración |
-| POST | `/api/admin/sync` | Forzar sincronización con API-Football |
+| POST | `/api/admin/sync` | Forzar sincronización con SoccersAPI |
 
-## API-Football (externa)
+## SoccersAPI (externa)
 
-Base: `https://v3.football.api-sports.io`
+Base: `https://api.soccersapi.com/v2.2`
 
-Headers:
+Autenticación por query string:
 ```
-x-apisports-key: {API_FOOTBALL_KEY}
+user={SOCCERS_API_USER}&token={SOCCERS_API_TOKEN}
 ```
 
 Endpoints usados:
-- `GET /fixtures?league={id}&season=2026` — calendario
-- `GET /fixtures?live=all` — partidos en vivo (durante el mundial)
+- `GET /leagues/?t=list` — ligas disponibles en el plan
+- `GET /fixtures/?t=season&season_id={id}` — calendario y resultados de la temporada
+
+Documentación: [docs.soccersapi.com](https://docs.soccersapi.com/)
 
 ## Webhook / Cron
 
-`GET /api/cron/sync-matches` — protegido con `CRON_SECRET` (Vercel Cron).
+`GET /api/cron/sync-matches` — protegido con `Authorization: Bearer {CRON_SECRET}` (Vercel Cron).
